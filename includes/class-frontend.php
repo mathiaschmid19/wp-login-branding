@@ -17,8 +17,8 @@ class LBN_Frontend {
         
         // Login page hooks
         add_action('login_enqueue_scripts', array($this, 'login_enqueue_scripts'));
-        add_action('login_headerurl', array($this, 'login_logo_url'));
-        add_action('login_headertext', array($this, 'login_logo_title'));
+        add_filter('login_headerurl', array($this, 'login_logo_url'));
+        add_filter('login_headertext', array($this, 'login_logo_title'));
         add_action('login_form', array($this, 'display_notice'));
         add_action('login_footer', array($this, 'login_footer_notice'));
     }
@@ -331,7 +331,9 @@ class LBN_Frontend {
         $notice_content = $this->get_notice_content();
         
         if (!empty($notice_content)) {
+            do_action('lbn_before_notice');
             echo '<div class="lbn-notice">' . wp_kses_post($notice_content) . '</div>';
+            do_action('lbn_after_notice');
         }
     }
     
@@ -347,7 +349,9 @@ class LBN_Frontend {
         
         if (!empty($notice_content)) {
             echo '<div class="lbn-notice-footer">';
+            do_action('lbn_before_notice');
             echo '<div class="lbn-notice">' . wp_kses_post($notice_content) . '</div>';
+            do_action('lbn_after_notice');
             echo '</div>';
         }
     }
@@ -398,6 +402,9 @@ class LBN_Frontend {
         // Apply WordPress filters to content
         $content = apply_filters('the_content', $this->settings['notice_content']);
         
+        // Apply custom filter for notice content
+        $content = apply_filters('lbn_notice_content', $content);
+
         // Remove empty paragraphs
         $content = preg_replace('/<p[^>]*><\\/p[^>]*>/', '', $content);
         
